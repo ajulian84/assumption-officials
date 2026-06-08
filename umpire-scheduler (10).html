@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Assumption">
+<meta name="theme-color" content="#cc1f1f">
+<title>Assumption Officials</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+
+  :root {
+    --bg:#0f0f0f; --bg2:#1a1a1a; --bg3:#222;
+    --slate:#2e2e2e; --red:#cc1f1f; --red2:#e03333; --red3:#ff5555;
+    --green:#2ecc71; --blue:#4a9fd4; --text:#f0f0f0; --muted:#888;
+    --border:rgba(255,255,255,0.08);
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+  header {
+    background:#111; border-bottom:3px solid var(--red);
+    padding:0 24px; display:flex; align-items:center; justify-content:space-between;
+    height:62px; position:sticky; top:0; z-index:100; box-shadow:0 2px 20px rgba(0,0,0,.6);
+  }
+  .logo { font-family:'Outfit',sans-serif; font-weight:900; font-size:20px; color:#fff; display:flex; align-items:center; gap:10px; }
+  .logo-badge { background:var(--red); color:#fff; font-size:11px; font-weight:700; letter-spacing:1.5px; padding:3px 8px; border-radius:4px; text-transform:uppercase; }
+  .nav-tabs { display:flex; gap:2px; }
+  .nav-tab {
+    font-family:'Outfit',sans-serif; font-weight:600; font-size:13px; letter-spacing:.5px; text-transform:uppercase;
+    padding:8px 16px; border-radius:4px; border:none; cursor:pointer; background:transparent; color:var(--muted); transition:all .2s;
+  }
+  .nav-tab:hover { color:var(--text); background:var(--slate); }
+  .nav-tab.active { background:var(--red); color:#fff; }
+  .mode-badge {
+    font-family:'Outfit',sans-serif; font-size:11px; font-weight:700; letter-spacing:1px;
+    padding:5px 12px; border-radius:20px; cursor:pointer; display:flex; align-items:center; gap:6px;
+  }
+  .mode-badge.admin  { background:rgba(204,31,31,.15); color:var(--red3); border:1px solid rgba(204,31,31,.3); }
+  .mode-badge.umpire { background:rgba(74,159,212,.15); color:var(--blue); border:1px solid rgba(74,159,212,.3); }
+  .page { display:none; padding:24px; max-width:1300px; margin:0 auto; }
+  .page.active { display:block; }
+  .card { background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:20px; }
+  .card-header {
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:11px; letter-spacing:1.5px;
+    text-transform:uppercase; color:var(--muted); margin-bottom:16px;
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
+  }
+  .stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:24px; }
+  .stat-card { background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:18px 20px; }
+  .stat-label { font-size:11px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+  .stat-value { font-family:'Outfit',sans-serif; font-size:34px; font-weight:900; line-height:1; }
+  .stat-value.red   { color:var(--red2); }
+  .stat-value.green { color:var(--green); }
+  .stat-value.blue  { color:var(--blue); }
+  .stat-value.white { color:#fff; }
+  .games-table { width:100%; border-collapse:collapse; }
+  .games-table th {
+    font-family:'Outfit',sans-serif; font-size:10px; font-weight:700; letter-spacing:1.5px;
+    text-transform:uppercase; color:var(--muted); text-align:left; padding:8px 12px; border-bottom:1px solid var(--border);
+  }
+  .games-table td { padding:10px 12px; border-bottom:1px solid var(--border); font-size:13px; }
+  .games-table tr:last-child td { border-bottom:none; }
+  .games-table tr:hover td { background:rgba(255,255,255,0.02); }
+  .badge {
+    display:inline-block; padding:3px 8px; border-radius:4px;
+    font-size:10px; font-weight:700; letter-spacing:.5px; font-family:'Outfit',sans-serif; text-transform:uppercase;
+  }
+  .badge.paid      { background:rgba(46,204,113,.15); color:var(--green); }
+  .badge.played    { background:rgba(74,159,212,.15); color:var(--blue); }
+  .badge.scheduled { background:rgba(204,31,31,.12); color:var(--red3); }
+  .badge.rainout   { background:rgba(136,136,136,.15); color:#aaa; }
+  .badge.minor-tag { background:rgba(255,200,0,.12); color:#ffd33d; font-size:9px; }
+  .umpire-tag { display:inline-block; padding:2px 8px; border-radius:12px; font-size:11px; background:var(--slate); color:var(--text); margin:1px 2px; }
+  .btn {
+    font-family:'Outfit',sans-serif; font-weight:700; font-size:12px; letter-spacing:.5px; text-transform:uppercase;
+    padding:8px 16px; border-radius:6px; border:none; cursor:pointer; transition:all .2s;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn-red   { background:var(--red); color:#fff; }
+  .btn-red:hover { background:var(--red2); }
+  .btn-ghost { background:transparent; color:var(--muted); border:1px solid var(--border); }
+  .btn-ghost:hover { background:var(--slate); color:var(--text); }
+  .btn-danger{ background:rgba(204,31,31,.15); color:var(--red3); border:1px solid rgba(204,31,31,.3); }
+  .btn-danger:hover { background:rgba(204,31,31,.3); }
+  .btn-green { background:rgba(46,204,113,.15); color:var(--green); border:1px solid rgba(46,204,113,.3); }
+  .btn-green:hover { background:rgba(46,204,113,.3); }
+  .btn-blue  { background:rgba(74,159,212,.15); color:var(--blue); border:1px solid rgba(74,159,212,.3); }
+  .btn-blue:hover  { background:rgba(74,159,212,.3); }
+  .btn-sm    { padding:4px 10px; font-size:10px; }
+  .filter-bar { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; align-items:center; }
+  .filter-btn {
+    font-family:'Outfit',sans-serif; font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase;
+    padding:6px 14px; border-radius:20px; border:1px solid var(--border);
+    background:transparent; color:var(--muted); cursor:pointer; transition:all .15s;
+  }
+  .filter-btn:hover { color:var(--text); border-color:var(--slate); }
+  .filter-btn.active { background:var(--red); color:#fff; border-color:var(--red); }
+  .search-input {
+    background:var(--bg3); border:1px solid var(--border); border-radius:6px;
+    color:var(--text); font-family:'DM Sans',sans-serif; font-size:13px;
+    padding:6px 12px; width:200px; outline:none;
+  }
+  .search-input:focus { border-color:var(--red); }
+  .search-input::placeholder { color:var(--muted); }
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,.75);
+    display:flex; align-items:flex-start; justify-content:center;
+    padding-top:40px;
+    z-index:200; backdrop-filter:blur(4px);
+    opacity:0; pointer-events:none; transition:opacity .2s;
+    -webkit-overflow-scrolling:touch;
+    overflow-y:auto;
+  }
+  @media(max-width:640px){
+    .modal-overlay { padding-top:20px; padding-bottom:20px; align-items:flex-start; }
+    .modal { max-height:none; margin:0 12px 80px 12px; }
+  }
+  .modal-overlay.open { opacity:1; pointer-events:all; }
+  .modal {
+    background:var(--bg2); border:1px solid var(--border); border-radius:12px;
+    padding:28px; width:560px; max-width:95vw; max-height:90vh; overflow-y:auto;
+    transform:translateY(20px); transition:transform .2s;
+  }
+  .modal-overlay.open .modal { transform:translateY(0); }
+  .modal h2 { font-family:'Outfit',sans-serif; font-size:20px; font-weight:900; margin-bottom:20px; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .form-group { display:flex; flex-direction:column; gap:5px; margin-bottom:12px; }
+  .form-group label { font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
+  .form-control {
+    background:var(--bg3); border:1px solid var(--border); border-radius:6px;
+    color:var(--text); font-family:'DM Sans',sans-serif; font-size:13px;
+    padding:8px 12px; outline:none; width:100%;
+  }
+  .form-control:focus { border-color:var(--red); }
+  .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:20px; }
+  .check-row { display:flex; align-items:center; gap:10px; padding:10px 0; }
+  .check-row input[type=checkbox] { accent-color:var(--red); width:16px; height:16px; cursor:pointer; }
+  .check-row label { font-size:13px; cursor:pointer; font-weight:600; }
+  .pay-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
+  .pay-card { background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:16px; }
+  .pay-name { font-family:'Outfit',sans-serif; font-size:16px; font-weight:700; margin-bottom:2px; }
+  .pay-sub  { font-size:11px; color:var(--muted); margin-bottom:6px; }
+  .pay-amount { font-family:'Outfit',sans-serif; font-size:28px; font-weight:900; color:var(--red2); }
+  .pay-bar { height:4px; border-radius:2px; background:var(--slate); margin-top:10px; overflow:hidden; }
+  .pay-bar-fill { height:100%; background:var(--red); border-radius:2px; transition:width .5s; }
+  .roster-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; }
+  .roster-card { background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:16px; position:relative; }
+  .roster-avatar {
+    width:40px; height:40px; border-radius:50%; background:var(--red); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Outfit',sans-serif; font-size:16px; font-weight:900; flex-shrink:0;
+  }
+  .roster-name { font-family:'Outfit',sans-serif; font-size:15px; font-weight:700; }
+  .roster-info { font-size:12px; color:var(--muted); margin-top:2px; }
+  .roster-delete { position:absolute; top:10px; right:10px; background:none; border:none; color:var(--muted); cursor:pointer; font-size:16px; }
+  .roster-delete:hover { color:var(--red3); }
+  .umpire-selector {
+    background:var(--bg2); border:1px solid var(--border); border-radius:10px;
+    padding:16px 20px; margin-bottom:24px; display:flex; align-items:center; gap:16px;
+  }
+  .umpire-avatar {
+    width:48px; height:48px; border-radius:50%; background:var(--red); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Outfit',sans-serif; font-size:20px; font-weight:900; flex-shrink:0;
+  }
+  .avail-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; margin-top:12px; }
+  .avail-slot { background:var(--bg3); border:1px solid var(--border); border-radius:6px; padding:10px 12px; cursor:pointer; transition:all .15s; font-size:12px; }
+  .avail-slot:hover { border-color:var(--red); }
+  .avail-slot.available   { border-color:rgba(46,204,113,.4); background:rgba(46,204,113,.06); }
+  .avail-slot.unavailable { border-color:rgba(204,31,31,.4);  background:rgba(204,31,31,.06); opacity:.7; }
+  .avail-dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px; }
+  .avail-dot.available   { background:var(--green); }
+  .avail-dot.unavailable { background:var(--red2); }
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .toast {
+    position:fixed; bottom:24px; right:24px;
+    background:var(--bg2); border:1px solid var(--border); border-radius:8px;
+    padding:12px 18px; font-size:13px;
+    transform:translateY(80px); opacity:0; transition:all .3s;
+    z-index:300; display:flex; align-items:center; gap:8px;
+  }
+  .toast.show { transform:translateY(0); opacity:1; }
+  .toast .dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .section-title { font-family:'Outfit',sans-serif; font-size:24px; font-weight:900; }
+  .section-sub { color:var(--muted); font-size:13px; margin-top:2px; }
+  @media(max-width:768px){
+    .stat-grid { grid-template-columns:1fr 1fr; }
+    .two-col   { grid-template-columns:1fr; }
+    .form-row  { grid-template-columns:1fr; }
+    .nav-tab   { padding:8px 10px; font-size:11px; }
+  }
+
+  /* ===== MOBILE / PWA ===== */
+  @media(max-width:640px){
+    header { padding: 0 12px; height:56px; }
+    .logo span { display:none; }
+    .nav-tabs { gap:1px; }
+    .nav-tab { padding:7px 8px; font-size:10px; letter-spacing:0; }
+    .mode-badge { font-size:10px; padding:4px 8px; }
+    .page { padding:12px; }
+    .section-title { font-size:20px; }
+    .stat-grid { grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; }
+    .stat-value { font-size:26px; }
+    .two-col { grid-template-columns:1fr; }
+    .filter-bar { gap:6px; }
+    .filter-btn { padding:5px 10px; font-size:10px; }
+    .search-input { width:100%; margin-top:4px; }
+
+    /* Stack action buttons */
+    .page-header-row { flex-direction:column; align-items:flex-start !important; gap:10px; }
+
+    /* Schedule: card layout instead of table */
+    .games-table, .games-table thead, .games-table tbody,
+    .games-table th, .games-table td, .games-table tr { display:block; }
+    .games-table thead { display:none; }
+    .games-table tr {
+      background:var(--bg2); border:1px solid var(--border);
+      border-radius:8px; margin-bottom:10px; padding:12px;
+    }
+    .games-table td {
+      border:none; padding:3px 0; font-size:13px;
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    .games-table td::before {
+      content: attr(data-label);
+      font-size:10px; font-weight:700; letter-spacing:1px;
+      text-transform:uppercase; color:var(--muted);
+      flex-shrink:0; margin-right:8px; min-width:60px;
+    }
+    .games-table td[data-label="Actions"] { flex-wrap:wrap; gap:4px; justify-content:flex-start; margin-top:6px; }
+    .games-table td[data-label="Actions"]::before { display:none; }
+
+    /* Pay grid */
+    .pay-grid { grid-template-columns:1fr 1fr; gap:8px; }
+    .pay-amount { font-size:22px; }
+
+    /* Roster */
+    .roster-grid { grid-template-columns:1fr; }
+
+    /* Modal */
+    .modal { padding:20px 16px; }
+    .form-row { grid-template-columns:1fr; }
+
+    /* Bottom nav bar for mobile */
+    .mobile-nav {
+      display:flex !important;
+      position:fixed; bottom:0; left:0; right:0;
+      background:#111; border-top:2px solid var(--red);
+      z-index:100; padding-bottom:env(safe-area-inset-bottom);
+    }
+    header .nav-tabs { display:none; }
+    .mobile-nav-btn {
+      flex:1; display:flex; flex-direction:column; align-items:center;
+      justify-content:center; padding:8px 0; border:none; background:transparent;
+      color:var(--muted); cursor:pointer; font-family:"Outfit",sans-serif;
+      font-size:9px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; gap:3px;
+    }
+    .mobile-nav-btn.active { color:var(--red); }
+    .mobile-nav-btn svg { width:20px; height:20px; }
+    .page { padding-bottom:80px; }
+  }
+  @media(min-width:641px){ .mobile-nav { display:none !important; } }
+
+  .mobile-nav{display:none;}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAAyADcDASIAAhEBAxEB/8QAHQAAAQQDAQEAAAAAAAAAAAAAAAQFBgcCAwgJAf/EADYQAAEDAwIDBQUGBwAAAAAAAAECAwQABREGEgchMQgTQVGSFSJTYYEUI0KCobEkMnFykaLB/8QAHAEAAQQDAQAAAAAAAAAAAAAABQEDBAcAAgYI/8QALBEAAgEDAgQCCwAAAAAAAAAAAQIAAwQREjEFBiFBYXEUIjJCUYGRobHB4f/aAAwDAQACEQMRAD8ArZ1S3lb3lrdUeqlqKj+tY4HkK+0GgM9AgYiq/XOzWfRHtdFnVMnMSG47rbslaEvqcKinu9niAnmCPrUWuOt5FuiplTeHCmGVY99c97AJ6A+R+RxS7W0sIj2mwRnS1PeivXFK/FK1rS0gj5paS8oePvcqmnGzhVofROmNB6i0PPduMK6b492miQXI81kN7nHjzwnovkOQ5eIopRooUBYSqeNcau6d/VShVYKDjf6/eMCnok63267QGVMxbhES+lor392vJStG7xwtKuvhitRSk9QD/UUx8K53tDh6/ByVKs8/KM9Qy+P+LbPrp9qBXTQ5E7/gN6bywp1WOW2PmOn9iqBcbjb1brfcJkRXmw+pH7GiktFNhiO8JtQpMcsoPyhWyOy5JktRmQS46tLaB5knA/etdKYkw2mLcb9kD2XCdkoJ6d7jY1/utP8AilRdTARu7uBbUHrH3QTIjaoUfiF2nrXYyXBbnLqzBSGlkER2MJO0jmMpbJyPPNdp9qbRVqn9nG+Wm3W5bTdpYTLgMQ0Y2rQem0dQQVZ88k9a494Gat0hw4gTrm6Hb1rK+Wx6PbVR0ZTa3F7kIC1E83Fkgkp/lAxz3EDpjjbqLjDww0zaNZLe01cbLZXENPw2G32nnEraLSe9JUoKAUpJOMcwKNgYGJRDuXYs25nMGirG3o7W8bSEqa8u83i1LbucNbWxMKQQHWGSfxLyhOT0G/HUGntJyAap266wvl216vW1zlmReHJqZjjoATlaSCAAOgGAAPIVd99Qym6OuxVBUaSEyY5HQtupC0/orH0qBers0sHke7ytW3Pgw/B/URUUUVBnfwpi4qzTb+HLcQK2u3ieAR5ssDJ+hWtPpqV2W0zbxKXGgoQpaGy4sqOAlIwCeWSeo5AE1C+JemNZ6r1RCt9j0lfnYENpMOGt2EtsPKKipbh3ABIUtRxk8kgZqXaUyX1dhOQ5vv1p2htlPrNjI8N4zdmywjUnHXSNrW2XGvaLb7ox+Br7w5+iK9FO0VYVam4IautDaAt1dtcdZB8VtjvE/qkVTvZD4DDh3KVrHWMuINRrbLcSM1LSpERtafe345Fw8xyJAHnmulnJdvcQpC5UVSFAhSS4kgjyNE5V2lvhPHTxq9NGzU3Xh1ZZe4qehFy3P/kO9s+hePy1aPak7Nf266r1Xwuj20NrRmXZo622ggpSSXG8qAOcAbAOvTrVS8HNO6phxrvYrtp67QWpgbkRX5ENxLSXmyQUqVt93chShk8sgUxcJrpkCG+Xrv0O/R26Keh8jHeit9whyLfPfgy0d3IYWUOJBBwR8xRQiXGrBgCNo1h1xJ3JcWk+YOKxMqSeRkvEf3miil7TSp7Ux7974znqNHfPfFc9RoopI3Dv3vjOeo1n9qlcv4l71miismQDjhGStRJ6nNFFFLJK7T//2Q==" alt="logo" style="height:46px;width:46px;border-radius:6px;flex-shrink:0;display:block;"><span style="margin-left:8px;">Assumption Officials</span></div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('schedule',this)">Schedule</button>
+    <button class="nav-tab" onclick="showPage('umpires',this)">Umpires</button>
+    <button class="nav-tab" onclick="showPage('payroll',this)">Payroll</button>
+    <button class="nav-tab admin-only" onclick="showPage('admin',this)">Admin</button>
+  </nav>
+  <div class="mode-badge admin" id="modeBadge" onclick="toggleMode()">&#9881; Admin &#183; Switch</div>
+</header>
+<div class="page active" id="page-schedule">
+  <div class="page-header-row" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+    <div><div class="section-title">Master Schedule</div><div class="section-sub">All games</div></div>
+    <button class="btn btn-red admin-only" onclick="openAddGame()">+ Add Game</button>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterStatus('all',this)">All</button>
+    <button class="filter-btn" onclick="filterStatus('Scheduled',this)">Scheduled</button>
+    <button class="filter-btn" onclick="filterStatus('Played',this)">Played</button>
+    <button class="filter-btn" onclick="filterStatus('Paid',this)">Paid</button>
+    <button class="filter-btn" onclick="filterStatus('Rainout',this)">Rainout</button>
+    <input class="search-input" placeholder="Search..." id="searchInput" oninput="renderSchedule()">
+  </div>
+  <div id="scheduleList"></div>
+</div>
+<div class="page" id="page-umpires">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+    <div><div class="section-title">Umpires</div><div class="section-sub">Roster &amp; contact info</div></div>
+    <button class="btn btn-red admin-only" onclick="openAddUmpire()">+ Add Umpire</button>
+  </div>
+  <div class="umpire-selector umpire-only" id="umpireSelectorBlock" style="display:none;">
+    <div class="umpire-avatar" id="activeUmpireAvatar">A</div>
+    <div style="flex:1;"><div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px;">Viewing as</div>
+    <select class="form-control" style="max-width:240px;" id="umpireViewSelect" onchange="switchUmpireView()"></select></div>
+  </div>
+  <div id="umpirePersonalView" style="display:none;">
+    <div class="stat-grid" id="umpireStats"></div>
+    <div class="two-col">
+      <div class="card"><div class="card-header">Upcoming Games</div><div id="umpireUpcoming"></div></div>
+      <div class="card"><div class="card-header">Availability</div><div class="avail-grid" id="availGrid"></div></div>
+    </div>
+  </div>
+  <div id="adminRosterView"><div class="roster-grid" id="rosterGrid"></div></div>
+</div>
+<div class="page" id="page-payroll">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
+    <div><div class="section-title">Payroll</div><div class="section-sub">Earnings tracker</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-blue" onclick="exportPayroll('Played')">&#8595; Unpaid</button>
+      <button class="btn btn-green" onclick="exportPayroll('Paid')">&#8595; Paid</button>
+      <button class="btn btn-ghost" onclick="exportPayroll('all')">&#8595; All</button>
+    </div>
+  </div>
+  <div class="stat-grid" id="payrollStats"></div>
+  <div class="card">
+    <div class="card-header">Umpire Earnings
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="filter-btn active" onclick="setPayFilter('all',this)">All</button>
+        <button class="filter-btn" onclick="setPayFilter('Played',this)">Played</button>
+        <button class="filter-btn" onclick="setPayFilter('Paid',this)">Paid</button>
+        <button class="filter-btn" onclick="setPayFilter('Rainout',this)">Rainout</button>
+      </div>
+    </div>
+    <div class="pay-grid" id="payGrid"></div>
+  </div>
+</div>
+<div class="page" id="page-admin">
+  <div style="margin-bottom:20px;"><div class="section-title">Admin Panel</div></div>
+  <div class="two-col">
+    <div class="card"><div class="card-header">Quick Actions</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn btn-red" style="width:100%;justify-content:flex-start;" onclick="openAddGame()">+ Add New Game</button>
+        <button class="btn btn-ghost" style="width:100%;justify-content:flex-start;" onclick="openAddUmpire()">+ Add Umpire</button>
+        <button class="btn btn-blue" style="width:100%;justify-content:flex-start;" onclick="exportPayroll('Played')">&#8595; Export Unpaid</button>
+        <button class="btn btn-green" style="width:100%;justify-content:flex-start;" onclick="exportPayroll('Paid')">&#8595; Export Paid</button>
+        <button class="btn btn-ghost" style="width:100%;justify-content:flex-start;border-color:rgba(255,200,0,.3);color:#ffd33d;" onclick="confirmSeed()">&#9889; Load All Original Games</button>
+      </div>
+    </div>
+    <div class="card"><div class="card-header">Season Summary</div><div id="adminSummary"></div></div>
+  </div>
+</div>
+<!-- ADD GAME MODAL -->
+<div class="modal-overlay" id="addGameModal">
+  <div class="modal">
+    <h2>Add New Game</h2>
+    <div class="form-row">
+      <div class="form-group"><label>Date</label><input type="date" class="form-control" id="newDate"></div>
+      <div class="form-group"><label>Time</label><input type="time" class="form-control" id="newTime"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Grade</label>
+        <select class="form-control" id="newGrade" onchange="autoFillPay('newGrade','newPay')">
+          <option value="">-- Select Grade --</option>
+          <option value="1st">1st Grade</option>
+          <option value="2nd">2nd Grade</option>
+          <option value="3rd">3rd Grade</option>
+          <option value="4th">4th Grade</option>
+          <option value="5th">5th Grade</option>
+          <option value="6th">6th Grade</option>
+          <option value="7th">7th Grade</option>
+          <option value="8th">8th Grade</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Field</label>
+        <select class="form-control" id="newField"><option>Field 1</option><option>Field 2</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Home Team</label><input class="form-control" id="newHome" placeholder="Home team"></div>
+      <div class="form-group"><label>Away Team</label><input class="form-control" id="newAway" placeholder="Away team"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Umpire 1</label><select class="form-control" id="newUmp1"></select></div>
+      <div class="form-group"><label>Umpire 2 (optional)</label><select class="form-control" id="newUmp2"></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Pay ($)</label><input type="number" class="form-control" id="newPay" value="35"></div>
+      <div class="form-group"><label>Status</label>
+        <select class="form-control" id="newStatus">
+          <option>Scheduled</option><option>Played</option><option>Paid</option><option>Rainout</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('addGameModal')">Cancel</button>
+      <button class="btn btn-red"   onclick="saveGame()">Save Game</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT GAME MODAL -->
+<div class="modal-overlay" id="assignModal">
+  <div class="modal">
+    <h2>Edit Game</h2>
+    <div class="form-row">
+      <div class="form-group"><label>Date</label><input type="date" class="form-control" id="editDate"></div>
+      <div class="form-group"><label>Time</label><input type="time" class="form-control" id="editTime"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Grade</label>
+        <select class="form-control" id="editGrade" onchange="autoFillPay('editGrade','editPay')">
+          <option value="">-- Select Grade --</option>
+          <option value="1st">1st Grade</option>
+          <option value="2nd">2nd Grade</option>
+          <option value="3rd">3rd Grade</option>
+          <option value="4th">4th Grade</option>
+          <option value="5th">5th Grade</option>
+          <option value="6th">6th Grade</option>
+          <option value="7th">7th Grade</option>
+          <option value="8th">8th Grade</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Field</label>
+        <select class="form-control" id="editField"><option>Field 1</option><option>Field 2</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Home Team</label><input class="form-control" id="editHome"></div>
+      <div class="form-group"><label>Away Team</label><input class="form-control" id="editAway"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Umpire 1</label><select class="form-control" id="assignUmp1"></select></div>
+      <div class="form-group"><label>Umpire 2 (optional)</label><select class="form-control" id="assignUmp2"></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Pay ($)</label><input type="number" class="form-control" id="editPay"></div>
+      <div class="form-group"><label>Status</label>
+        <select class="form-control" id="assignStatus">
+          <option>Scheduled</option><option>Played</option><option>Paid</option><option>Rainout</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" style="margin-right:auto;" onclick="deleteGame()">&#128465; Delete</button>
+      <button class="btn btn-ghost" onclick="closeModal('assignModal')">Cancel</button>
+      <button class="btn btn-red"   onclick="saveAssign()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD UMPIRE MODAL -->
+<div class="modal-overlay" id="addUmpireModal">
+  <div class="modal">
+    <h2>Add Umpire</h2>
+    <div class="form-row">
+      <div class="form-group"><label>First Name</label><input class="form-control" id="umpFirst" placeholder="First"></div>
+      <div class="form-group"><label>Last Name</label><input class="form-control" id="umpLast" placeholder="Last"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Phone Number</label><input class="form-control" id="umpPhone" placeholder="(314) 555-0000" type="tel"></div>
+      <div class="form-group"><label>Email</label><input class="form-control" id="umpEmail" placeholder="email@example.com" type="email"></div>
+    </div>
+    <div class="check-row">
+      <input type="checkbox" id="umpMinor">
+      <label for="umpMinor">Minor (under 18)</label>
+      <span class="badge minor-tag" style="margin-left:4px;">Under 18</span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('addUmpireModal')">Cancel</button>
+      <button class="btn btn-red"   onclick="saveUmpire()">Add Umpire</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- EDIT UMPIRE MODAL -->
+<div class="modal-overlay" id="editUmpireModal">
+  <div class="modal">
+    <h2>Edit Umpire</h2>
+    <input type="hidden" id="editUmpireOrigName">
+    <div class="form-row">
+      <div class="form-group"><label>First Name</label><input class="form-control" id="editUmpFirst" placeholder="First"></div>
+      <div class="form-group"><label>Last Name</label><input class="form-control" id="editUmpLast" placeholder="Last"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Phone Number</label><input class="form-control" id="editUmpPhone" placeholder="(314) 555-0000" type="tel"></div>
+      <div class="form-group"><label>Email</label><input class="form-control" id="editUmpEmail" placeholder="email@example.com" type="email"></div>
+    </div>
+    <div class="check-row">
+      <input type="checkbox" id="editUmpMinor">
+      <label for="editUmpMinor">Minor (under 18)</label>
+      <span class="badge minor-tag" style="margin-left:4px;">Under 18</span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('editUmpireModal')">Cancel</button>
+      <button class="btn btn-red"   onclick="saveEditUmpire()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- EMAIL GAMES MODAL -->
+<div class="modal-overlay" id="emailModal">
+  <div class="modal">
+    <h2>Email Upcoming Games</h2>
+    <div id="emailPreview" style="background:var(--bg3);border-radius:8px;padding:16px;margin-bottom:16px;font-size:13px;max-height:300px;overflow-y:auto;"></div>
+    <div class="form-group"><label>Additional Note (optional)</label>
+      <textarea class="form-control" id="emailNote" rows="3" placeholder="Add any extra message for the umpire..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('emailModal')">Cancel</button>
+      <button class="btn btn-red"   onclick="sendEmail()">Open in Email</button>
+    </div>
+  </div>
+</div>
+
+
+<nav class="mobile-nav">
+  <button class="mobile-nav-btn active" onclick="showPage('schedule');setMobileNav(this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Schedule
+  </button>
+  <button class="mobile-nav-btn" onclick="showPage('umpires');setMobileNav(this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+    Umpires
+  </button>
+  <button class="mobile-nav-btn" onclick="showPage('payroll');setMobileNav(this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    Payroll
+  </button>
+  <button class="mobile-nav-btn admin-only" onclick="showPage('admin');setMobileNav(this)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Admin
+  </button>
+</nav>
+<div class="toast" id="toast"><span class="dot" id="toastDot"></span><span id="toastMsg"></span></div>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import{getFirestore,collection,getDocs,addDoc,setDoc,deleteDoc,doc,onSnapshot}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+var cfg={
+  apiKey:"AIzaSyDrksi5zIethpoQhURi-Gm4ETx6CxYrvgg",
+  authDomain:"assumption-officials.firebaseapp.com",
+  projectId:"assumption-officials",
+  storageBucket:"assumption-officials.firebasestorage.app",
+  messagingSenderId:"847931221065",
+  appId:"1:847931221065:web:8456054eba8b6307cd4b98"
+};
+
+try {
+  var app=initializeApp(cfg);
+  var db=getFirestore(app);
+
+  // Expose to window so main script can call them
+  window._fb = {
+    db:db,
+    col:collection,
+    getDocs:getDocs,
+    addDoc:addDoc,
+    setDoc:setDoc,
+    deleteDoc:deleteDoc,
+    doc:doc
+  };
+
+  // Real-time games listener
+  onSnapshot(collection(db,"games"),
+    function(snap){
+      var arr=[];
+      snap.forEach(function(d){var g=d.data();g.fbId=d.id;arr.push(g);});
+      arr.sort(function(a,b){return (a.date||0)-(b.date||0);});
+      window.games=arr;
+      window.dispatchEvent(new Event('fb-games-updated'));
+    },
+    function(err){
+      window.dispatchEvent(new CustomEvent('fb-error',{detail:'Games: '+err.message}));
+    }
+  );
+
+  // Real-time umpires listener
+  onSnapshot(collection(db,"umpires"),
+    function(snap){
+      var arr=[];
+      snap.forEach(function(d){var u=d.data();u.fbId=d.id;arr.push(u);});
+      arr.sort(function(a,b){return a.name.localeCompare(b.name);});
+      window.umpireRoster=arr;
+      window.dispatchEvent(new Event('fb-umpires-updated'));
+    },
+    function(err){
+      window.dispatchEvent(new CustomEvent('fb-error',{detail:'Umpires: '+err.message}));
+    }
+  );
+
+  window.dispatchEvent(new Event('fb-ready'));
+
+} catch(e) {
+  window.dispatchEvent(new CustomEvent('fb-error',{detail:'Init: '+e.message}));
+}
+</script>
+<script>
+
+var umpireRoster=[];
+var games=[];
+var currentFilter='all';
+var currentPayFilter='all';
+var isAdmin=true;
+var currentUmpire='';
+var assigningGameId=null;
+var availability={};
+var appReady=false;
+
+function getUmpireNames(){return umpireRoster.map(function(u){return u.name;});}
+function excelDate(n){var d=new Date((n-25569)*86400*1000);return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});}
+function excelTime(t){var total=Math.round(t*24*60),h=Math.floor(total/60),m=total%60;var ampm=h>=12?'PM':'AM',hr=h>12?h-12:(h===0?12:h);return hr+':'+(m<10?'0'+m:m)+' '+ampm;}
+function gradePayScale(g){if(g==='1st'||g==='2nd')return 25;if(g==='3rd'||g==='4th')return 35;return 45;}
+function autoFillPay(gi,pi){var g=document.getElementById(gi).value;if(g)document.getElementById(pi).value=gradePayScale(g);}
+
+function confirmSeed(){
+  if(!confirm('This will DELETE all current games and reload the original 45 games from the spreadsheet. Continue?')) return;
+  doSeed();
+}
+
+function doSeed(){
+  if(!window._fb){showToast('Not connected to database','var(--red2)');return;}
+  showToast('Loading games...','var(--blue)');
+  var seedGames=[
+    {id:1,date:46123,time:0.333,grade:'3rd',field:'Field 1',home:'ASMPM-3M-Wheeler',away:'QAS-3M-Ackermann',ump1:'Jude Cully',ump2:'',pay:35,status:'Paid'},
+    {id:2,date:46124,time:0.406,grade:'3rd',field:'Field 1',home:'ASMPM-3M-Julian',away:'SCL-3M-Chik',ump1:'Nolan Yoffie',ump2:'',pay:35,status:'Paid'},
+    {id:3,date:46125,time:0.896,grade:'1st',field:'Field 2',home:'SMMA-1M-Schneider',away:'ASMPM-1M-Buck',ump1:'Aaron Ochonicky',ump2:'',pay:25,status:'Paid'},
+    {id:4,date:46127,time:0.75,grade:'5th',field:'Field 1',home:'ASMPM-5M-Greaves',away:'SMMB-5M-Cole',ump1:'Jude Cully',ump2:'Bill Halaz',pay:45,status:'Paid'},
+    {id:5,date:46127,time:0.833,grade:'7th',field:'Field 1',home:'ASMPM-8F-Brandt',away:'SGA-8F-Cochran',ump1:'Aaron Ochonicky',ump2:'Bill Halaz',pay:45,status:'Paid'},
+    {id:6,date:46127,time:0.75,grade:'2nd',field:'Field 2',home:'ASMPM-2M-Althage',away:'SMMA-2M-Curcuru',ump1:'Luke Rigel',ump2:'',pay:25,status:'Paid'},
+    {id:7,date:46130,time:0.406,grade:'3rd',field:'Field 1',home:'SJI-3M-Phillips',away:'ASMPM-3M-Julian',ump1:'Aaron Ochonicky',ump2:'',pay:35,status:'Rainout'},
+    {id:8,date:46130,time:0.479,grade:'3rd',field:'Field 1',home:'ASMPM-3F-Buck',away:'SPF-3F-Stockglausner',ump1:'Aaron Ochonicky',ump2:'',pay:35,status:'Rainout'},
+    {id:9,date:46130,time:0.333,grade:'1st',field:'Field 2',home:'ASMPM-1F-Ward',away:'MQP-1F-Boyle',ump1:'Nolan Yoffie',ump2:'',pay:25,status:'Rainout'},
+    {id:10,date:46134,time:0.75,grade:'8th',field:'Field 1',home:'ASMPM-8F-Brandt',away:'MQP-8F-Stocke',ump1:'Matt Muessig',ump2:'Eli Spiegel',pay:45,status:'Paid'},
+    {id:11,date:46134,time:0.833,grade:'7th',field:'Field 1',home:'OLLU-7M-Schreiber',away:'ASMPM-7M-Wilkison',ump1:'Matt Muessig',ump2:'Eli Spiegel',pay:45,status:'Paid'},
+    {id:12,date:46134,time:0.75,grade:'2nd',field:'Field 2',home:'SMOS-2M-Clement',away:'ASMPM-2M-Althage',ump1:'Nolan Yoffie',ump2:'',pay:25,status:'Paid'},
+    {id:13,date:46141,time:0.75,grade:'6th',field:'Field 1',home:'ASMPM-6F-Spaetti',away:'SMMA-6F-Wideman',ump1:'Jude Cully',ump2:'Bill Halaz',pay:45,status:'Rainout'},
+    {id:14,date:46141,time:0.833,grade:'7th',field:'Field 1',home:'ASMPM-7M-Wilkison',away:'SMON-7M-Sigari',ump1:'Aaron Ochonicky',ump2:'Bill Halaz',pay:45,status:'Rainout'},
+    {id:15,date:46141,time:0.75,grade:'2nd',field:'Field 2',home:'ASMPM-2M-Althage',away:'SJI-2M-Happe',ump1:'Luke Rigel',ump2:'',pay:25,status:'Rainout'},
+    {id:16,date:46155,time:0.75,grade:'5th',field:'Field 1',home:'ASMPM-5F-Buck',away:'Prov-5F-Bernard',ump1:'Bill Halaz',ump2:'Kevin Hale',pay:45,status:'Played'},
+    {id:17,date:46155,time:0.833,grade:'7th',field:'Field 1',home:'MQP-8F-Stocke',away:'ASMPM-8F-Brandt',ump1:'Aaron Ochonicky',ump2:'Kevin Hale',pay:45,status:'Played'},
+    {id:18,date:46155,time:0.75,grade:'2nd',field:'Field 2',home:'ASMPM-2F-Metzger',away:'SCCA-2F-Schmidt',ump1:'Luke Rigel',ump2:'',pay:25,status:'Played'},
+    {id:19,date:46158,time:0.333,grade:'3rd',field:'Field 1',home:'ASMPM-3M-Wheeler',away:'ASMPM-3M-Julian',ump1:'Aaron Ochonicky',ump2:'',pay:35,status:'Played'},
+    {id:20,date:46158,time:0.406,grade:'3rd',field:'Field 1',home:'ASMPM-3F-Buck',away:'QAS-3F-Reinhold',ump1:'Luke Rigel',ump2:'',pay:35,status:'Played'},
+    {id:21,date:46158,time:0.479,grade:'4th',field:'Field 1',home:'ASMPM-4F-Westerman',away:'SJI-4F-Grandstaff',ump1:'Jude Cully',ump2:'Aaron Ochonicky',pay:35,status:'Played'},
+    {id:22,date:46162,time:0.75,grade:'7th',field:'Field 1',home:'SGA-8F-Cochran',away:'ASMPM-8F-Brandt',ump1:'Kevin Hale',ump2:'Tripp Bergman',pay:45,status:'Rainout'},
+    {id:23,date:46162,time:0.833,grade:'7th',field:'Field 1',home:'SFA-7M-Bryson',away:'ASMPM-7M-Wilkison',ump1:'Kevin Hale',ump2:'Tripp Bergman',pay:45,status:'Rainout'},
+    {id:24,date:46168,time:0.833,grade:'8th',field:'Field 1',home:'ASMPM-8F-Brandt',away:'SJI-8F-Ganey',ump1:'Jude Cully',ump2:'Bill Halaz',pay:45,status:'Played'},
+    {id:25,date:46169,time:0.75,grade:'5th',field:'Field 1',home:'ASMPM-5M-Greaves',away:'SETON-5M-Dieckmann',ump1:'Aaron Ochonicky',ump2:'Nolan Yoffie',pay:45,status:'Played'},
+    {id:26,date:46169,time:0.833,grade:'7th',field:'Field 1',home:'ASMPM-7M-Wilkison',away:'PILL-7M-Evans',ump1:'Aaron Ochonicky',ump2:'Nolan Yoffie',pay:45,status:'Played'},
+    {id:27,date:46169,time:0.75,grade:'1st',field:'Field 2',home:'ASMPM-1M-Buck',away:'ASMPM-1M-Rusch',ump1:'Luke Rigel',ump2:'',pay:25,status:'Played'},
+    {id:28,date:46172,time:0.333,grade:'3rd',field:'Field 1',home:'ASMPM-3F-Buck',away:'SMOS-3F-Bolesta',ump1:'Jude Cully',ump2:'',pay:35,status:'Played'},
+    {id:29,date:46172,time:0.406,grade:'4th',field:'Field 1',home:'SCL-4F-Miceli',away:'ASMPM-4F-Westerman',ump1:'Aaron Ochonicky',ump2:'Jude Cully',pay:35,status:'Played'},
+    {id:30,date:46175,time:0.833,grade:'8th',field:'Field 1',home:'ASMPM-8F-Brandt',away:'SGA-8F-Cochran',ump1:'Bill Halaz',ump2:'Jude Cully',pay:45,status:'Played'},
+    {id:31,date:46176,time:0.75,grade:'7th',field:'Field 1',home:'ASMPM-5M-Greaves',away:'SCCA-5M-Ulrich',ump1:'Kevin Hale',ump2:'Jude Cully',pay:45,status:'Played'},
+    {id:32,date:46176,time:0.833,grade:'7th',field:'Field 1',home:'ASMPM-8F-Brandt',away:'CPOP-7F-Probst',ump1:'Kevin Hale',ump2:'Nolan Yoffie',pay:45,status:'Played'},
+    {id:33,date:46176,time:0.75,grade:'2nd',field:'Field 2',home:'ASMPM-2M-Althage',away:'QAS-2M-Wright',ump1:'Nolan Yoffie',ump2:'',pay:25,status:'Played'},
+    {id:34,date:46183,time:0.75,grade:'7th',field:'Field 1',home:'QAS-5M-Nicoletti',away:'ASMPM-5M-Sandweg',ump1:'',ump2:'',pay:45,status:'Scheduled'},
+    {id:35,date:46183,time:0.833,grade:'1st',field:'Field 2',home:'ASMPM-7M-Wilkison',away:'BTC-7M-Keller',ump1:'',ump2:'',pay:25,status:'Scheduled'},
+    {id:36,date:46186,time:0.333,grade:'6th',field:'Field 1',home:'ASMPM-6F-Spaetti',away:'SFA-6F-Keenan',ump1:'',ump2:'',pay:45,status:'Scheduled'},
+    {id:37,date:46190,time:0.75,grade:'5th',field:'Field 1',home:'ASMPM-5M-Greaves',away:'OLLU-5M-High',ump1:'',ump2:'',pay:45,status:'Scheduled'},
+    {id:38,date:46190,time:0.833,grade:'3rd',field:'Field 1',home:'ASMPM-5M-Sandweg',away:'SJI-5M-Mann',ump1:'',ump2:'',pay:35,status:'Scheduled'},
+    {id:39,date:46193,time:0.333,grade:'3rd',field:'Field 2',home:'ASMPM-3M-Julian',away:'SMMA-3M-Linneman',ump1:'',ump2:'',pay:35,status:'Scheduled'},
+    {id:40,date:46193,time:0.406,grade:'3rd',field:'Field 1',home:'ASMPM-3M-Wheeler',away:'SCL-3M-Chik',ump1:'',ump2:'',pay:35,status:'Scheduled'},
+    {id:41,date:46196,time:0.771,grade:'6th',field:'Field 1',home:'ASMPM-2F-Metzger',away:'HRE-2F-Deberge',ump1:'',ump2:'',pay:45,status:'Scheduled'},
+    {id:42,date:46197,time:0.75,grade:'1st',field:'Field 2',home:'ASMPM-5F-Buck',away:'SCL-5F-Fuchs',ump1:'',ump2:'',pay:25,status:'Scheduled'},
+    {id:43,date:46197,time:0.833,grade:'6th',field:'Field 2',home:'ASMPM-6F-Spaetti',away:'SGA-6F-Kremer',ump1:'',ump2:'',pay:45,status:'Scheduled'},
+    {id:44,date:46200,time:0.333,grade:'3rd',field:'Field 1',home:'ASMPM-3F-Buck',away:'SPF-3F-Stockglausner',ump1:'',ump2:'',pay:35,status:'Scheduled'},
+    {id:45,date:46200,time:0.396,grade:'1st',field:'Field 1',home:'ASMPM-1M-Buck',away:'SCL-1M-Conde',ump1:'',ump2:'',pay:25,status:'Scheduled'}
+  ];
+  var seedUmpires=[
+    {name:'Aaron Ochonicky',phone:'',email:'',minor:false},
+    {name:'Andrew Julian',phone:'',email:'',minor:false},
+    {name:'Bill Halaz',phone:'',email:'',minor:false},
+    {name:'Brody Froehlich',phone:'',email:'',minor:true},
+    {name:'Eli Spiegel',phone:'',email:'',minor:false},
+    {name:'Jack Bonceck',phone:'',email:'',minor:true},
+    {name:'Jason Minard',phone:'',email:'',minor:false},
+    {name:'Jude Cully',phone:'',email:'',minor:false},
+    {name:'Kevin Hale',phone:'',email:'',minor:false},
+    {name:'Luke Rigel',phone:'',email:'',minor:false},
+    {name:'Matt Muessig',phone:'',email:'',minor:false},
+    {name:'Nolan Yoffie',phone:'',email:'',minor:false},
+    {name:'Tripp Bergman',phone:'',email:'',minor:false}
+  ];
+  // Delete existing games
+  var delGamePromises=games.map(function(g){
+    if(g.fbId) return window._fb.deleteDoc(window._fb.doc(window._fb.db,'games',g.fbId));
+    return Promise.resolve();
+  });
+  // Delete existing umpires
+  var delUmpPromises=umpireRoster.map(function(u){
+    if(u.fbId) return window._fb.deleteDoc(window._fb.doc(window._fb.db,'umpires',u.fbId));
+    return Promise.resolve();
+  });
+  Promise.all(delGamePromises.concat(delUmpPromises)).then(function(){
+    var addGames=seedGames.map(function(g){
+      return window._fb.addDoc(window._fb.col(window._fb.db,'games'),g);
+    });
+    var addUmps=seedUmpires.map(function(u){
+      return window._fb.addDoc(window._fb.col(window._fb.db,'umpires'),u);
+    });
+    return Promise.all(addGames.concat(addUmps));
+  }).then(function(){
+    showToast('45 games + '+seedUmpires.length+' umpires loaded!','var(--green)');
+  }).catch(function(e){
+    showToast('Error: '+e.message,'var(--red2)');
+  });
+}
+
+// Firebase helpers
+
+// Seed data on first load
+var seedGames=[
+  {id:1,date:46123,time:0.333,grade:'3rd',field:'Field 1',home:'ASMPM-3M-Wheeler',away:'QAS-3M-Ackermann',ump1:'Jude Cully',ump2:'',pay:35,status:'Paid'},
+  {id:2,date:46124,time:0.406,grade:'3rd',field:'Field 1',home:'ASMPM-3M-Julian',away:'SCL-3M-Chik',ump1:'Nolan Yoffie',ump2:'',pay:35,status:'Paid'},
+  {id:3,date:46125,time:0.896,grade:'1st',field:'Field 2',home:'SMMA-1M-Schneider',away:'ASMPM-1M-Buck',ump1:'Aaron Ochonicky',ump2:'',pay:25,status:'Paid'},
+  {id:4,date:46127,time:0.75,grade:'5th',field:'Field 1',home:'ASMPM-5M-Greaves',away:'SMMB-5M-Cole',ump1:'Jude Cully',ump2:'Bill Halaz',pay:45,status:'Paid'},
+  {id:5,date:46127,time:0.833,grade:'7th',field:'Field 1',home:'ASMPM-8F-Brandt',away:'SGA-8F-Cochran',ump1:'Aaron Ochonicky',ump2:'Bill Halaz',pay:45,status:'Paid'},
+  {id:6,date:46127,time:0.75,grade:'2nd',field:'Field 2',home:'ASMPM-2M-Althage',away:'SMMA-2M-Curcuru',ump1:'Luke Rigel',ump2:'',pay:25,status:'Paid'},
+  {id:7,date:46130,time:0.406,grade:'3rd',field:'Field 1',home:'SJI-3M-Phillips',away:'ASMPM-3M-Julian',ump1:'Aaron Ochonicky',ump2:'',pay:35,status:'Rainout'},
+  {id:8,date:46134,time:0.75,grade:'8th',field:'Field 1',home:'ASMPM-8F-Brandt',away:'MQP-8F-Stocke',ump1:'Matt Muessig',ump2:'Eli Spiegel',pay:45,status:'Paid'},
+  {id:9,date:46155,time:0.75,grade:'5th',field:'Field 1',home:'ASMPM-5F-Buck',away:'Prov-5F-Bernard',ump1:'Bill Halaz',ump2:'Kevin Hale',pay:45,status:'Played'},
+  {id:10,date:46158,time:0.333,grade:'3rd',field:'Field 1',home:'ASMPM-3M-Wheeler',away:'ASMPM-3M-Julian',ump1:'Aaron Ochonicky',ump2:'',pay:35,status:'Played'},
+  {id:11,date:46169,time:0.75,grade:'5th',field:'Field 1',home:'ASMPM-5M-Greaves',away:'SETON-5M-Dieckmann',ump1:'Aaron Ochonicky',ump2:'Nolan Yoffie',pay:45,status:'Played'},
+  {id:12,date:46183,time:0.75,grade:'7th',field:'Field 1',home:'QAS-5M-Nicoletti',away:'ASMPM-5M-Sandweg',ump1:'',ump2:'',pay:45,status:'Scheduled'},
+  {id:13,date:46186,time:0.333,grade:'6th',field:'Field 1',home:'ASMPM-6F-Spaetti',away:'SFA-6F-Keenan',ump1:'',ump2:'',pay:45,status:'Scheduled'},
+  {id:14,date:46190,time:0.75,grade:'5th',field:'Field 1',home:'ASMPM-5M-Greaves',away:'OLLU-5M-High',ump1:'',ump2:'',pay:45,status:'Scheduled'},
+  {id:15,date:46197,time:0.75,grade:'1st',field:'Field 2',home:'ASMPM-5F-Buck',away:'SCL-5F-Fuchs',ump1:'',ump2:'',pay:25,status:'Scheduled'},
+  {id:16,date:46200,time:0.333,grade:'3rd',field:'Field 1',home:'ASMPM-3F-Buck',away:'SPF-3F-Stockglausner',ump1:'',ump2:'',pay:35,status:'Scheduled'}
+];
+var seedUmpires=[
+  {name:'Aaron Ochonicky',phone:'',email:'',minor:false},
+  {name:'Andrew Julian',phone:'',email:'',minor:false},
+  {name:'Bill Halaz',phone:'',email:'',minor:false},
+  {name:'Brody Froehlich',phone:'',email:'',minor:true},
+  {name:'Eli Spiegel',phone:'',email:'',minor:false},
+  {name:'Jack Bonceck',phone:'',email:'',minor:true},
+  {name:'Jude Cully',phone:'',email:'',minor:false},
+  {name:'Kevin Hale',phone:'',email:'',minor:false},
+  {name:'Luke Rigel',phone:'',email:'',minor:false},
+  {name:'Matt Muessig',phone:'',email:'',minor:false},
+  {name:'Nolan Yoffie',phone:'',email:'',minor:false},
+  {name:'Tripp Bergman',phone:'',email:'',minor:false}
+];
+
+
+
+// UI utils
+function showToast(msg,color){
+  color=color||'var(--green)';
+  var t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  document.getElementById('toastDot').style.background=color;
+  t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2500);
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function toggleMode(){
+  isAdmin=!isAdmin;
+  var badge=document.getElementById('modeBadge');
+  badge.innerHTML=isAdmin?'&#9881; Admin &#183; Switch':'&#128100; Umpire &#183; Switch';
+  badge.className='mode-badge '+(isAdmin?'admin':'umpire');
+  document.querySelectorAll('.admin-only').forEach(function(el){el.style.display=isAdmin?'':'none';});
+  document.querySelectorAll('.umpire-only').forEach(function(el){el.style.display=isAdmin?'none':'flex';});
+  document.getElementById('adminRosterView').style.display=isAdmin?'block':'none';
+  document.getElementById('umpirePersonalView').style.display=isAdmin?'none':'block';
+  renderSchedule();renderRoster();
+}
+function showPage(name,btn){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav-tab').forEach(function(t){t.classList.remove('active');});
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(function(t){if(t.textContent.trim().toLowerCase()===name)t.classList.add('active');});
+  if(name==='umpires')renderUmpiresPage();
+  if(name==='payroll')renderPayroll();
+  if(name==='admin')renderAdmin();
+  window.scrollTo(0,0);
+}
+function setMobileNav(btn){
+  document.querySelectorAll('.mobile-nav-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+}
+
+// Schedule
+function filterStatus(s,btn){
+  currentFilter=s;
+  document.querySelectorAll('#page-schedule .filter-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  renderSchedule();
+}
+function renderSchedule(){
+  var search=document.getElementById('searchInput').value.toLowerCase();
+  var filtered=games.filter(function(g){
+    var ms=currentFilter==='all'||g.status===currentFilter;
+    var mq=!search||[g.home,g.away,g.ump1||'',g.ump2||'',g.grade].some(function(v){return v.toLowerCase().indexOf(search)>=0;});
+    return ms&&mq;
+  });
+  var el=document.getElementById('scheduleList');
+  if(!el)return;
+  if(!filtered.length){el.innerHTML='<div style="text-align:center;padding:40px;color:var(--muted);background:var(--bg2);border-radius:10px;">'+(games.length===0?'Connecting to database...':'No games found.')+'</div>';return;}
+  el.innerHTML=filtered.map(function(g){
+    var umpires=(g.ump1?'<span class="umpire-tag">'+g.ump1+'</span>':'<span style="color:var(--red3);font-size:11px;">Unassigned</span>')+(g.ump2?'<span class="umpire-tag">'+g.ump2+'</span>':'');
+    var actions='';
+    if(isAdmin){
+      actions='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">'+
+        '<button class="btn btn-ghost btn-sm" onclick="openAssign("+g.id+")">Edit</button>'+
+        (g.status!=='Rainout'?'<button class="btn btn-danger btn-sm" onclick="markRainout("+g.id+")">Rainout</button>':'')+
+        (g.status==='Played'?'<button class="btn btn-green btn-sm" onclick="markPaid("+g.id+")">Mark Paid</button>':'')+
+      '</div>';
+    }
+    return '<div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;">'+
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">'+
+        '<div><div style="font-family:Outfit,sans-serif;font-size:15px;font-weight:700;">'+g.home+'</div>'+
+        '<div style="font-size:11px;color:var(--muted);">vs '+g.away+'</div></div>'+
+        '<span class="badge '+g.status.toLowerCase()+'">'+g.status+'</span>'+
+      '</div>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12px;margin-bottom:8px;">'+
+        '<div><span style="color:var(--muted);">Date </span>'+excelDate(g.date)+'</div>'+
+        '<div><span style="color:var(--muted);">Time </span>'+excelTime(g.time)+'</div>'+
+        '<div><span style="color:var(--muted);">Grade </span>'+g.grade+'</div>'+
+        '<div><span style="color:var(--muted);">Field </span>'+g.field+'</div>'+
+        '<div><span style="color:var(--muted);">Pay </span><strong style="color:var(--red2);">$'+g.pay+'</strong></div>'+
+      '</div>'+
+      '<div style="font-size:12px;"><span style="color:var(--muted);">Umpire </span>'+umpires+'</div>'+
+      actions+'</div>';
+  }).join('');
+}
+function markRainout(id){var g=games.find(function(x){return x.id==id;});if(g){g.status='Rainout';fbSaveGame(g);showToast('Marked rainout','var(--red2)');}}
+function markPaid(id){var g=games.find(function(x){return x.id==id;});if(g){g.status='Paid';fbSaveGame(g);showToast('Marked paid','var(--green)');}}
+
+// Add/Edit game
+function buildUmpireOptions(selId,selected){
+  selected=selected||'';
+  var sel=document.getElementById(selId);
+  if(!sel)return;
+  sel.innerHTML='<option value="">'+(selId.indexOf('2')>=0?'-- None --':'-- Unassigned --')+'</option>'+getUmpireNames().map(function(u){return '<option'+(u===selected?' selected':'')+'>'+u+'</option>';}).join('');
+}
+function openAddGame(){buildUmpireOptions('newUmp1');buildUmpireOptions('newUmp2');document.getElementById('addGameModal').classList.add('open');}
+function saveGame(){
+  var dateVal=document.getElementById('newDate').value;
+  var timeVal=document.getElementById('newTime').value;
+  if(!dateVal||!timeVal){showToast('Date & time required','var(--red2)');return;}
+  var d=new Date(dateVal+'T00:00:00Z');
+  var exD=Math.round(d.getTime()/86400000+25569);
+  var parts=timeVal.split(':').map(Number);
+  var grade=document.getElementById('newGrade').value||'?';
+  var g={id:Date.now(),date:exD,time:(parts[0]*60+parts[1])/1440,grade:grade,
+    field:document.getElementById('newField').value,
+    home:document.getElementById('newHome').value||'TBD',
+    away:document.getElementById('newAway').value||'TBD',
+    ump1:document.getElementById('newUmp1').value,
+    ump2:document.getElementById('newUmp2').value,
+    pay:parseInt(document.getElementById('newPay').value)||gradePayScale(grade),
+    status:document.getElementById('newStatus').value};
+  fbSaveGame(g);
+  closeModal('addGameModal');showToast('Game added!');
+}
+function openAssign(id){
+  assigningGameId=id;
+  var g=games.find(function(x){return x.id==id;});
+  if(!g)return;
+  var jsDate=new Date((g.date-25569)*86400*1000);
+  var yyyy=jsDate.getUTCFullYear(),mm=String(jsDate.getUTCMonth()+1).padStart(2,'0'),dd=String(jsDate.getUTCDate()).padStart(2,'0');
+  document.getElementById('editDate').value=yyyy+'-'+mm+'-'+dd;
+  var totalMin=Math.round(g.time*24*60),hh=Math.floor(totalMin/60),mi=totalMin%60;
+  document.getElementById('editTime').value=String(hh).padStart(2,'0')+':'+String(mi).padStart(2,'0');
+  var gSel=document.getElementById('editGrade');
+  gSel.value='';['1st','2nd','3rd','4th','5th','6th','7th','8th'].forEach(function(v){if(g.grade.indexOf(v)>=0)gSel.value=v;});
+  document.getElementById('editField').value=g.field;
+  document.getElementById('editHome').value=g.home;
+  document.getElementById('editAway').value=g.away;
+  document.getElementById('editPay').value=g.pay;
+  buildUmpireOptions('assignUmp1',g.ump1);buildUmpireOptions('assignUmp2',g.ump2);
+  document.getElementById('assignStatus').value=g.status;
+  document.getElementById('assignModal').classList.add('open');
+}
+function saveAssign(){
+  var g=games.find(function(x){return x.id==assigningGameId;});
+  if(g){
+    var dv=document.getElementById('editDate').value;
+    var tv=document.getElementById('editTime').value;
+    if(dv){var d=new Date(dv+'T00:00:00Z');g.date=Math.round(d.getTime()/86400000+25569);}
+    if(tv){var p=tv.split(':').map(Number);g.time=(p[0]*60+p[1])/1440;}
+    g.grade=document.getElementById('editGrade').value||g.grade;
+    g.field=document.getElementById('editField').value;
+    g.home=document.getElementById('editHome').value||g.home;
+    g.away=document.getElementById('editAway').value||g.away;
+    g.pay=parseInt(document.getElementById('editPay').value)||g.pay;
+    g.ump1=document.getElementById('assignUmp1').value;
+    g.ump2=document.getElementById('assignUmp2').value;
+    g.status=document.getElementById('assignStatus').value;
+    fbSaveGame(g);
+  }
+  closeModal('assignModal');showToast('Game updated!');
+}
+function deleteGame(){
+  if(!confirm('Delete this game?'))return;
+  var g=games.find(function(x){return x.id==assigningGameId;});
+  if(g)fbDeleteGame(g);
+  closeModal('assignModal');showToast('Deleted','var(--red2)');
+}
+
+// Umpires
+function openAddUmpire(){['umpFirst','umpLast','umpPhone','umpEmail'].forEach(function(id){document.getElementById(id).value='';});document.getElementById('umpMinor').checked=false;document.getElementById('addUmpireModal').classList.add('open');}
+function saveUmpire(){
+  var first=document.getElementById('umpFirst').value.trim();
+  var last=document.getElementById('umpLast').value.trim();
+  if(!first||!last){showToast('Name required','var(--red2)');return;}
+  var name=first+' '+last;
+  if(umpireRoster.find(function(u){return u.name===name;})){showToast('Already exists','var(--red2)');return;}
+  fbSaveUmpire({name:name,phone:document.getElementById('umpPhone').value.trim(),email:document.getElementById('umpEmail').value.trim(),minor:document.getElementById('umpMinor').checked});
+  closeModal('addUmpireModal');showToast(name+' added!');
+}
+function deleteUmpire(name){
+  if(!confirm('Remove '+name+'?'))return;
+  var u=umpireRoster.find(function(x){return x.name===name;});
+  if(u)fbDeleteUmpire(u);
+  showToast(name+' removed','var(--red2)');
+}
+function deleteUmpireByIdx(idx){var u=umpireRoster[parseInt(idx)];if(u)deleteUmpire(u.name);}
+function openEditUmpire(idx){
+  var u=umpireRoster[parseInt(idx)];if(!u)return;
+  var parts=u.name.split(' ');
+  document.getElementById('editUmpireOrigName').value=u.name;
+  document.getElementById('editUmpFirst').value=parts[0]||'';
+  document.getElementById('editUmpLast').value=parts.slice(1).join(' ')||'';
+  document.getElementById('editUmpPhone').value=u.phone||'';
+  document.getElementById('editUmpEmail').value=u.email||'';
+  document.getElementById('editUmpMinor').checked=u.minor||false;
+  document.getElementById('editUmpireModal').classList.add('open');
+}
+function saveEditUmpire(){
+  var orig=document.getElementById('editUmpireOrigName').value;
+  var first=document.getElementById('editUmpFirst').value.trim();
+  var last=document.getElementById('editUmpLast').value.trim();
+  if(!first||!last){showToast('Name required','var(--red2)');return;}
+  var newName=first+' '+last;
+  var u=umpireRoster.find(function(x){return x.name===orig;});
+  if(!u){showToast('Not found','var(--red2)');return;}
+  if(newName!==orig){games.forEach(function(g){if(g.ump1===orig){g.ump1=newName;fbSaveGame(g);}if(g.ump2===orig){g.ump2=newName;fbSaveGame(g);}});}
+  u.name=newName;u.phone=document.getElementById('editUmpPhone').value.trim();u.email=document.getElementById('editUmpEmail').value.trim();u.minor=document.getElementById('editUmpMinor').checked;
+  fbSaveUmpire(u);closeModal('editUmpireModal');showToast(newName+' updated!');
+}
+function renderUmpiresPage(){
+  if(isAdmin){document.getElementById('adminRosterView').style.display='block';document.getElementById('umpirePersonalView').style.display='none';document.getElementById('umpireSelectorBlock').style.display='none';renderRoster();}
+  else{document.getElementById('adminRosterView').style.display='none';document.getElementById('umpirePersonalView').style.display='block';document.getElementById('umpireSelectorBlock').style.display='flex';if(!currentUmpire&&umpireRoster.length)currentUmpire=umpireRoster[0].name;initUmpireSelect();renderUmpirePersonal();}
+}
+function renderRoster(){
+  var grid=document.getElementById('rosterGrid');if(!grid)return;
+  if(!umpireRoster.length){grid.innerHTML='<div style="color:var(--muted);padding:20px;text-align:center;">Loading roster...</div>';return;}
+  grid.innerHTML=umpireRoster.map(function(u,idx){
+    var initials=u.name.split(' ').map(function(w){return w[0];}).join('').slice(0,2);
+    var upcoming=games.filter(function(g){return (g.ump1===u.name||g.ump2===u.name)&&g.status==='Scheduled';}).length;
+    var emailBtn=u.email?'<button class="btn btn-blue btn-sm" data-idx="'+idx+'" onclick="openEmailModal(this.dataset.idx)">Email'+(upcoming>0?' ('+upcoming+')':'')+'</button>':'<span style="font-size:11px;color:#555;">No email</span>';
+    return '<div class="roster-card">'+
+      '<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">'+
+        '<div class="roster-avatar">'+initials+'</div>'+
+        '<div style="flex:1;"><div class="roster-name">'+u.name+(u.minor?' <span class="badge minor-tag">Minor</span>':'')+'</div>'+
+        '<div class="roster-info">'+(u.phone||'<span style="color:#555">No phone</span>')+'</div></div>'+
+      '</div>'+
+      '<div style="font-size:12px;color:var(--muted);margin-bottom:12px;">'+(u.email||'<span style="color:#555">No email</span>')+'</div>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;">'+
+        (isAdmin?'<button class="btn btn-ghost btn-sm" data-idx="'+idx+'" onclick="openEditUmpire(this.dataset.idx)">Edit</button>':'')+
+        emailBtn+
+        (isAdmin?'<button class="btn btn-danger btn-sm" data-idx="'+idx+'" onclick="deleteUmpireByIdx(this.dataset.idx)">Del</button>':'')+
+      '</div></div>';
+  }).join('');
+}
+function initUmpireSelect(){var sel=document.getElementById('umpireViewSelect');sel.innerHTML=getUmpireNames().map(function(u){return '<option'+(u===currentUmpire?' selected':'')+'>'+u+'</option>';}).join('');}
+function switchUmpireView(){currentUmpire=document.getElementById('umpireViewSelect').value;renderUmpirePersonal();}
+function renderUmpirePersonal(){
+  if(!currentUmpire)return;
+  var u=currentUmpire;
+  document.getElementById('activeUmpireAvatar').textContent=u.split(' ').map(function(w){return w[0];}).join('').slice(0,2);
+  var myGames=games.filter(function(g){return g.ump1===u||g.ump2===u;});
+  var upcoming=myGames.filter(function(g){return g.status==='Scheduled';});
+  var played=myGames.filter(function(g){return g.status==='Played'||g.status==='Paid';});
+  var earned=myGames.filter(function(g){return g.status==='Paid';}).reduce(function(s,g){return s+g.pay;},0);
+  var rainouts=myGames.filter(function(g){return g.status==='Rainout';}).length;
+  document.getElementById('umpireStats').innerHTML=
+    '<div class="stat-card"><div class="stat-label">Upcoming</div><div class="stat-value red">'+upcoming.length+'</div></div>'+
+    '<div class="stat-card"><div class="stat-label">Played</div><div class="stat-value blue">'+played.length+'</div></div>'+
+    '<div class="stat-card"><div class="stat-label">Earned</div><div class="stat-value green">$'+earned+'</div></div>'+
+    '<div class="stat-card"><div class="stat-label">Rainouts</div><div class="stat-value white">'+rainouts+'</div></div>';
+  document.getElementById('umpireUpcoming').innerHTML=upcoming.length
+    ?upcoming.map(function(g){return '<div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;"><div><div style="font-weight:600;font-size:13px;">'+g.home+' vs '+g.away+'</div><div style="font-size:11px;color:var(--muted);">'+excelDate(g.date)+' - '+excelTime(g.time)+'</div></div><div style="color:var(--red2);font-weight:700;">$'+g.pay+'</div></div>';}).join('')
+    :'<div style="color:var(--muted);padding:16px 0;">No upcoming games.</div>';
+  var upDates=[...new Set(games.filter(function(g){return g.status==='Scheduled';}).map(function(g){return g.date;}))].sort();
+  if(!availability[u])availability[u]={};
+  document.getElementById('availGrid').innerHTML=upDates.slice(0,12).map(function(d){
+    var state=availability[u][d]||'available';
+    return '<div class="avail-slot '+state+'" onclick="toggleAvail("+JSON.stringify(u)+","+d+",this)"><span class="avail-dot '+state+'"></span>'+excelDate(d)+'</div>';
+  }).join('');
+}
+function toggleAvail(ump,dk,el){
+  if(!availability[ump])availability[ump]={};
+  var next=(availability[ump][dk]||'available')==='available'?'unavailable':'available';
+  availability[ump][dk]=next;el.className='avail-slot '+next;el.querySelector('.avail-dot').className='avail-dot '+next;
+  showToast(next==='unavailable'?'Unavailable':'Available',next==='unavailable'?'var(--red2)':'var(--green)');
+}
+
+// Email
+var emailingUmpire=null;
+function openEmailModal(idx){
+  var u=umpireRoster[parseInt(idx)];if(!u)return;
+  emailingUmpire=u.name;
+  var myGames=games.filter(function(g){return (g.ump1===u.name||g.ump2===u.name)&&g.status==='Scheduled';});
+  document.getElementById('emailPreview').innerHTML=myGames.length
+    ?'<strong>Hi '+u.name.split(' ')[0]+',</strong><br><br>Your upcoming games:<br><br>'+myGames.map(function(g,i){return '<div style="padding:6px 0;border-bottom:1px solid var(--border);"><strong>'+(i+1)+'. '+excelDate(g.date)+' at '+excelTime(g.time)+'</strong><br>'+g.grade+' - '+g.field+'<br>'+g.home+' vs '+g.away+'<br><span style="color:var(--red2);">$'+g.pay+'</span></div>';}).join('')
+    :'<div style="color:var(--muted);">No upcoming games.</div>';
+  document.getElementById('emailNote').value='';
+  document.getElementById('emailModal').classList.add('open');
+}
+function sendEmail(){
+  var u=umpireRoster.find(function(x){return x.name===emailingUmpire;});
+  if(!u||!u.email){showToast('No email on file','var(--red2)');return;}
+  var myGames=games.filter(function(g){return (g.ump1===emailingUmpire||g.ump2===emailingUmpire)&&g.status==='Scheduled';});
+  var note=document.getElementById('emailNote').value.trim();
+  var subject=encodeURIComponent('Assumption Officials - Upcoming Schedule');
+  var lines=['Hi '+u.name.split(' ')[0]+',','','Here are your upcoming games:',''];
+  myGames.forEach(function(g,i){lines.push((i+1)+'. '+excelDate(g.date)+' at '+excelTime(g.time));lines.push('   '+g.grade+' | '+g.field);lines.push('   '+g.home+' vs '+g.away);lines.push('   Pay: $'+g.pay);lines.push('');});
+  if(note){lines.push(note);lines.push('');}
+  lines.push('Please confirm your availability.');lines.push('Thank you, Assumption Officials');
+  window.location.href='mailto:'+u.email+'?subject='+subject+'&body='+encodeURIComponent(lines.join('\n'));
+  closeModal('emailModal');showToast('Opening email!');
+}
+
+// Payroll
+function setPayFilter(f,btn){currentPayFilter=f;document.querySelectorAll('#page-payroll .card-header .filter-btn').forEach(function(b){b.classList.remove('active');});btn.classList.add('active');renderPayroll();}
+function calcPayData(fs){
+  var data={},gc={},gl={};
+  umpireRoster.forEach(function(u){data[u.name]=0;gc[u.name]=0;gl[u.name]=[];});
+  games.forEach(function(g){if(fs==='all'||g.status===fs){[g.ump1,g.ump2].filter(Boolean).forEach(function(u){data[u]=(data[u]||0)+g.pay;gc[u]=(gc[u]||0)+1;if(!gl[u])gl[u]=[];gl[u].push(g);});}});
+  return {data:data,gcount:gc,glist:gl};
+}
+function renderPayroll(){
+  var paidG=games.filter(function(g){return g.status==='Paid';});
+  var playedG=games.filter(function(g){return g.status==='Played';});
+  var totalPaid=paidG.reduce(function(s,g){var t=0;if(g.ump1)t+=g.pay;if(g.ump2)t+=g.pay;return s+t;},0);
+  document.getElementById('payrollStats').innerHTML=
+    '<div class="stat-card"><div class="stat-label">Total Paid</div><div class="stat-value red">$'+totalPaid+'</div></div>'+
+    '<div class="stat-card"><div class="stat-label">Games Paid</div><div class="stat-value green">'+paidG.length+'</div></div>'+
+    '<div class="stat-card"><div class="stat-label">Unpaid Played</div><div class="stat-value blue">'+playedG.length+'</div></div>'+
+    '<div class="stat-card"><div class="stat-label">Rainouts</div><div class="stat-value white">'+games.filter(function(g){return g.status==='Rainout';}).length+'</div></div>';
+  var r=calcPayData(currentPayFilter);
+  var maxPay=Math.max(1,...Object.values(r.data));
+  var sorted=umpireRoster.filter(function(u){return r.data[u.name]>0;}).sort(function(a,b){return r.data[b.name]-r.data[a.name];});
+  document.getElementById('payGrid').innerHTML=sorted.length
+    ?sorted.map(function(u){return '<div class="pay-card"><div class="pay-name">'+u.name+(u.minor?' <span class="badge minor-tag">Minor</span>':'')+'</div><div class="pay-sub">'+(u.phone||'')+(u.email?' - '+u.email:'')+'</div><div class="pay-amount">$'+r.data[u.name]+'</div><div style="font-size:11px;color:var(--muted);">'+r.gcount[u.name]+' game'+(r.gcount[u.name]!==1?'s':'')+'</div><div class="pay-bar"><div class="pay-bar-fill" style="width:'+Math.round(r.data[u.name]/maxPay*100)+'%"></div></div></div>';}).join('')
+    :'<div style="color:var(--muted);padding:20px;">No earnings for this filter.</div>';
+}
+function exportPayroll(ft){
+  var label=ft==='Played'?'Played_Unpaid':ft==='Paid'?'Paid':'All';
+  var r=calcPayData(ft==='all'?'all':ft);
+  var s=[['Assumption Officials Payroll'],['Filter: '+label],[''],['Umpire','Phone','Email','Minor','Games','Amount']];
+  umpireRoster.filter(function(u){return r.data[u.name]>0;}).sort(function(a,b){return r.data[b.name]-r.data[a.name];}).forEach(function(u){s.push([u.name,u.phone||'',u.email||'',u.minor?'Yes':'No',r.gcount[u.name],r.data[u.name]]);});
+  s.push(['','','','','Total',Object.values(r.data).reduce(function(a,b){return a+b;},0)]);
+  var d=[['Umpire','Date','Time','Grade','Field','Home','Away','Pay','Status']];
+  umpireRoster.forEach(function(u){(r.glist[u.name]||[]).forEach(function(g){d.push([u.name,excelDate(g.date),excelTime(g.time),g.grade,g.field,g.home,g.away,g.pay,g.status]);});});
+  var wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s),'Payroll Summary');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(d),'Game Detail');
+  XLSX.writeFile(wb,'Assumption_Officials_'+label+'.xlsx');
+  showToast('Exported!','var(--green)');
+}
+function renderAdmin(){
+  var byStatus={};games.forEach(function(g){byStatus[g.status]=(byStatus[g.status]||0)+1;});
+  var unassigned=games.filter(function(g){return g.status==='Scheduled'&&!g.ump1;}).length;
+  document.getElementById('adminSummary').innerHTML='<div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">'+
+    '<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Total Games</span><strong>'+games.length+'</strong></div>'+
+    Object.entries(byStatus).map(function(e){return '<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">'+e[0]+'</span><strong>'+e[1]+'</strong></div>';}).join('')+
+    '<div style="border-top:1px solid var(--border);padding-top:8px;display:flex;justify-content:space-between;"><span style="color:var(--red3);">Unassigned</span><strong style="color:var(--red3);">'+unassigned+'</strong></div>'+
+    '<div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Umpires</span><strong>'+umpireRoster.length+'</strong></div></div>';
+}
+
+function confirmSeed(){
+  if(!confirm('This will DELETE all current games and reload the original 45 games from the spreadsheet. Continue?')) return;
+  doSeed();
+}
+
+function doSeed(){
+  if(!window._fb){showToast('Not connected to database','var(--red2)');return;}
+  showToast('Loading games...','var(--blue)');
+  var seedGames=[
+    {id:1,date:46123,time:0.333,grade:'3rd',field:'Field 1',home:'ASMPM-3M-Wheeler',away:'QAS-3M-Ackermann',ump1:'Jude Cully',ump2:'',pay:35,status:'Paid'},
+    {id:2,date:46124,time:0.406,grade:'3rd',field:'Field 1',home:'ASMPM-3M-Julian',away:'SCL-3M-Chik',ump1:'Nolan Yoffie',ump2:'',pay:35,status:'Paid'},
+    {id:3,date:46125,time:0.896,grade:'1st',field:'Field 2',home:'SMMA-1M-Schneider',away:'ASMPM-1M-Buck',ump1:'Aaron Ochonicky',ump2:'',pay:25,status:'Paid'},
+    {id:4,date:46127,time:0.75,grade:'5th',field:'Field 1',home:'ASMPM-5M-Greaves',away:'SMMB-5M-Cole',ump1:'Jude Cully',ump2:'Bill Halaz',pay:45,status:'Paid'},
+    {id:5,date:46127,time:0.833,grade:'7th',field:'Field 1',home:'ASMPM-8F-Brandt',away:'SGA-8F-Cochran',ump1:'Aaron Ochonicky',ump2:'Bill Halaz',pay:45,status:'Paid'},
+    {id:6,date:46127,time:0.75,grade:'2nd',field:'Field 2',home:'ASMPM-2M-Althage',away:'SMMA-2M-Curcuru',ump1:'Luke Rigel',ump2:'',pay:25,status:'Paid'},
+    {id:7,date:46130,time:0.406,grade:'3rd',field:'Field 1',home:'SJI-3M-Phillips',away:'ASMPM-3M-Julian',ump1:'Aaron Ochonicky',ump2:'',pay:35,status:'Rainout'},
+    {id:8,date:46130,time:0.479,grade:'3rd',field:'Field 1',home:'ASMPM-3F-Buck',away:'SPF-3F-Stockglausner',ump1:'Aaron Ochonicky',ump2:'',pay:35,status:'Rainout'},
+    {id:9,date:46130,time:0.333,grade:'1st',field:'Field 2',home:'ASMPM-1F-Ward',away:'MQP-1F-Boyle',ump1:'Nolan Yoffie',ump2:'',pay:25,status:'Rainout'},
+    {id:10,date:46134,time:0.75,grade:'8th',field:'Field 1',home:'ASMPM-8F-Brandt',away:'MQP-8F-Stocke',ump1:'Matt Muessig',ump2:'Eli Spiegel',pay:45,status:'Paid'},
+    {id:11,date:46134,time:0.833,grade:'7th',field:'Field 1',home:'OLLU-7M-Schreiber',away:'ASMPM-7M-Wilkison',ump1:'Matt Muessig',ump2:'Eli Spiegel',pay:45,status:'Paid'},
+    {id:12,date:46134,time:0.75,grade:'2nd',field:'Field 2',home:'SMOS-2M-Clement',away:'ASMPM-2M-Althage',ump1:'Nolan Yoffie',ump2:'',pay:25,status:'Paid'},
+    {id:13,date:46141,time:0.75,grade:'6th',field:'Field 1',home:'ASMPM-6F-Spaetti',away:'SMMA-6F-Wideman',ump1:'Jude Cully',ump2:'Bill Halaz',pay:45,status:'Rainout'},
+    {id:14,date:46141,time:0.833,grade:'7th',field:'Field 1',home:'ASMPM-7M-Wilkison',away:'SMON-7M-Sigari',ump1:'Aaron Ochonicky',ump2:'Bill Halaz',pay:45,status:'Rainout'},
+    {id:15,date:46141,time:0.75,grade:'2nd',field:'Field 2',home:'ASMPM-2M-Althage',away:'SJI-2M-Happe',ump1:'Luke Rigel',ump2:'',pay:25,status:'Rainout'},
+    {id:16,date:46155,time:0.75,grade:'5th',field:'Field 1',home:'ASMPM-5F-Buck',away:'Prov-5F-Bernard',ump1:'Bill Halaz',ump2:'Kevin Hale',pay:45,status:'Played'},
+    {id:17,date:46155,time:0.833,grade:'7th',field:'Field 1',home:'MQP-8F-Stocke',away:'ASMPM-8F-Brandt',ump1:'Aaron Ochonicky',ump2:'Kevin Hale',pay:45,status:'Played'},
+    {id:18,date:46155,time:0.75,grade:'2nd',field:'Field 2',home:'ASMPM-2F-Metzger',away:'SCCA-2F-Schmidt',ump1:'Luke Rigel',ump2:'',pay:25,status:'Played'},
+    {id:19,date:46158,time:0.333,grade:'3rd',field:'Field 1',home:'ASMPM-3M-Wheeler',away:'ASMPM-3M-Julian',ump1:'Aaron Ochonicky',ump2:'',pay:35,status:'Played'},
+    {id:20,date:46158,time:0.406,grade:'3rd',field:'Field 1',home:'ASMPM-3F-Buck',away:'QAS-3F-Reinhold',ump1:'Luke Rigel',ump2:'',pay:35,status:'Played'},
+    {id:21,date:46158,time:0.479,grade:'4th',field:'Field 1',home:'ASMPM-4F-Westerman',away:'SJI-4F-Grandstaff',ump1:'Jude Cully',ump2:'Aaron Ochonicky',pay:35,status:'Played'},
+    {id:22,date:46162,time:0.75,grade:'7th',field:'Field 1',home:'SGA-8F-Cochran',away:'ASMPM-8F-Brandt',ump1:'Kevin Hale',ump2:'Tripp Bergman',pay:45,status:'Rainout'},
+    {id:23,date:46162,time:0.833,grade:'7th',field:'Field 1',home:'SFA-7M-Bryson',away:'ASMPM-7M-Wilkison',ump1:'Kevin Hale',ump2:'Tripp Bergman',pay:45,status:'Rainout'},
+    {id:24,date:46168,time:0.833,grade:'8th',field:'Field 1',home:'ASMPM-8F-Brandt',away:'SJI-8F-Ganey',ump1:'Jude Cully',ump2:'Bill Halaz',pay:45,status:'Played'},
+    {id:25,date:46169,time:0.75,grade:'5th',field:'Field 1',home:'ASMPM-5M-Greaves',away:'SETON-5M-Dieckmann',ump1:'Aaron Ochonicky',ump2:'Nolan Yoffie',pay:45,status:'Played'},
+    {id:26,date:46169,time:0.833,grade:'7th',field:'Field 1',home:'ASMPM-7M-Wilkison',away:'PILL-7M-Evans',ump1:'Aaron Ochonicky',ump2:'Nolan Yoffie',pay:45,status:'Played'},
+    {id:27,date:46169,time:0.75,grade:'1st',field:'Field 2',home:'ASMPM-1M-Buck',away:'ASMPM-1M-Rusch',ump1:'Luke Rigel',ump2:'',pay:25,status:'Played'},
+    {id:28,date:46172,time:0.333,grade:'3rd',field:'Field 1',home:'ASMPM-3F-Buck',away:'SMOS-3F-Bolesta',ump1:'Jude Cully',ump2:'',pay:35,status:'Played'},
+    {id:29,date:46172,time:0.406,grade:'4th',field:'Field 1',home:'SCL-4F-Miceli',away:'ASMPM-4F-Westerman',ump1:'Aaron Ochonicky',ump2:'Jude Cully',pay:35,status:'Played'},
+    {id:30,date:46175,time:0.833,grade:'8th',field:'Field 1',home:'ASMPM-8F-Brandt',away:'SGA-8F-Cochran',ump1:'Bill Halaz',ump2:'Jude Cully',pay:45,status:'Played'},
+    {id:31,date:46176,time:0.75,grade:'7th',field:'Field 1',home:'ASMPM-5M-Greaves',away:'SCCA-5M-Ulrich',ump1:'Kevin Hale',ump2:'Jude Cully',pay:45,status:'Played'},
+    {id:32,date:46176,time:0.833,grade:'7th',field:'Field 1',home:'ASMPM-8F-Brandt',away:'CPOP-7F-Probst',ump1:'Kevin Hale',ump2:'Nolan Yoffie',pay:45,status:'Played'},
+    {id:33,date:46176,time:0.75,grade:'2nd',field:'Field 2',home:'ASMPM-2M-Althage',away:'QAS-2M-Wright',ump1:'Nolan Yoffie',ump2:'',pay:25,status:'Played'},
+    {id:34,date:46183,time:0.75,grade:'7th',field:'Field 1',home:'QAS-5M-Nicoletti',away:'ASMPM-5M-Sandweg',ump1:'',ump2:'',pay:45,status:'Scheduled'},
+    {id:35,date:46183,time:0.833,grade:'1st',field:'Field 2',home:'ASMPM-7M-Wilkison',away:'BTC-7M-Keller',ump1:'',ump2:'',pay:25,status:'Scheduled'},
+    {id:36,date:46186,time:0.333,grade:'6th',field:'Field 1',home:'ASMPM-6F-Spaetti',away:'SFA-6F-Keenan',ump1:'',ump2:'',pay:45,status:'Scheduled'},
+    {id:37,date:46190,time:0.75,grade:'5th',field:'Field 1',home:'ASMPM-5M-Greaves',away:'OLLU-5M-High',ump1:'',ump2:'',pay:45,status:'Scheduled'},
+    {id:38,date:46190,time:0.833,grade:'3rd',field:'Field 1',home:'ASMPM-5M-Sandweg',away:'SJI-5M-Mann',ump1:'',ump2:'',pay:35,status:'Scheduled'},
+    {id:39,date:46193,time:0.333,grade:'3rd',field:'Field 2',home:'ASMPM-3M-Julian',away:'SMMA-3M-Linneman',ump1:'',ump2:'',pay:35,status:'Scheduled'},
+    {id:40,date:46193,time:0.406,grade:'3rd',field:'Field 1',home:'ASMPM-3M-Wheeler',away:'SCL-3M-Chik',ump1:'',ump2:'',pay:35,status:'Scheduled'},
+    {id:41,date:46196,time:0.771,grade:'6th',field:'Field 1',home:'ASMPM-2F-Metzger',away:'HRE-2F-Deberge',ump1:'',ump2:'',pay:45,status:'Scheduled'},
+    {id:42,date:46197,time:0.75,grade:'1st',field:'Field 2',home:'ASMPM-5F-Buck',away:'SCL-5F-Fuchs',ump1:'',ump2:'',pay:25,status:'Scheduled'},
+    {id:43,date:46197,time:0.833,grade:'6th',field:'Field 2',home:'ASMPM-6F-Spaetti',away:'SGA-6F-Kremer',ump1:'',ump2:'',pay:45,status:'Scheduled'},
+    {id:44,date:46200,time:0.333,grade:'3rd',field:'Field 1',home:'ASMPM-3F-Buck',away:'SPF-3F-Stockglausner',ump1:'',ump2:'',pay:35,status:'Scheduled'},
+    {id:45,date:46200,time:0.396,grade:'1st',field:'Field 1',home:'ASMPM-1M-Buck',away:'SCL-1M-Conde',ump1:'',ump2:'',pay:25,status:'Scheduled'}
+  ];
+  var seedUmpires=[
+    {name:'Aaron Ochonicky',phone:'',email:'',minor:false},
+    {name:'Andrew Julian',phone:'',email:'',minor:false},
+    {name:'Bill Halaz',phone:'',email:'',minor:false},
+    {name:'Brody Froehlich',phone:'',email:'',minor:true},
+    {name:'Eli Spiegel',phone:'',email:'',minor:false},
+    {name:'Jack Bonceck',phone:'',email:'',minor:true},
+    {name:'Jason Minard',phone:'',email:'',minor:false},
+    {name:'Jude Cully',phone:'',email:'',minor:false},
+    {name:'Kevin Hale',phone:'',email:'',minor:false},
+    {name:'Luke Rigel',phone:'',email:'',minor:false},
+    {name:'Matt Muessig',phone:'',email:'',minor:false},
+    {name:'Nolan Yoffie',phone:'',email:'',minor:false},
+    {name:'Tripp Bergman',phone:'',email:'',minor:false}
+  ];
+  // Delete existing games
+  var delGamePromises=games.map(function(g){
+    if(g.fbId) return window._fb.deleteDoc(window._fb.doc(window._fb.db,'games',g.fbId));
+    return Promise.resolve();
+  });
+  // Delete existing umpires
+  var delUmpPromises=umpireRoster.map(function(u){
+    if(u.fbId) return window._fb.deleteDoc(window._fb.doc(window._fb.db,'umpires',u.fbId));
+    return Promise.resolve();
+  });
+  Promise.all(delGamePromises.concat(delUmpPromises)).then(function(){
+    var addGames=seedGames.map(function(g){
+      return window._fb.addDoc(window._fb.col(window._fb.db,'games'),g);
+    });
+    var addUmps=seedUmpires.map(function(u){
+      return window._fb.addDoc(window._fb.col(window._fb.db,'umpires'),u);
+    });
+    return Promise.all(addGames.concat(addUmps));
+  }).then(function(){
+    showToast('45 games + '+seedUmpires.length+' umpires loaded!','var(--green)');
+  }).catch(function(e){
+    showToast('Error: '+e.message,'var(--red2)');
+  });
+}
+
+// Firebase helpers using window._fb
+function fbSave(col,fbId,data){
+  if(!window._fb)return;
+  if(fbId){window._fb.setDoc(window._fb.doc(window._fb.db,col,fbId),data);}
+  else{return window._fb.addDoc(window._fb.col(window._fb.db,col),data);}
+}
+function fbSaveGame(g){
+  var data={id:g.id,date:g.date,time:g.time,grade:g.grade,field:g.field,
+    home:g.home,away:g.away,ump1:g.ump1||'',ump2:g.ump2||'',pay:g.pay,status:g.status};
+  if(g.fbId){fbSave('games',g.fbId,data);}
+  else{window._fb.addDoc(window._fb.col(window._fb.db,'games'),data).then(function(r){g.fbId=r.id;});}
+}
+function fbDeleteGame(g){if(window._fb&&g.fbId)window._fb.deleteDoc(window._fb.doc(window._fb.db,'games',g.fbId));}
+function fbSaveUmpire(u){
+  var data={name:u.name,phone:u.phone||'',email:u.email||'',minor:u.minor||false};
+  if(u.fbId){fbSave('umpires',u.fbId,data);}
+  else{window._fb.addDoc(window._fb.col(window._fb.db,'umpires'),data).then(function(r){u.fbId=r.id;});}
+}
+function fbDeleteUmpire(u){if(window._fb&&u.fbId)window._fb.deleteDoc(window._fb.doc(window._fb.db,'umpires',u.fbId));}
+
+
+// Init
+document.querySelectorAll('.admin-only').forEach(function(el){el.style.display=isAdmin?'':'none';});
+document.querySelectorAll('.umpire-only').forEach(function(el){el.style.display='none';});
+document.getElementById('adminRosterView').style.display='block';
+document.getElementById('umpirePersonalView').style.display='none';
+document.getElementById('scheduleList').innerHTML='<div style="text-align:center;padding:40px;color:var(--muted);background:var(--bg2);border-radius:10px;">Connecting to database...</div>';
+
+window.addEventListener('fb-ready',function(){
+  seedIfEmpty();
+  showToast('Connected to database!','var(--green)');
+});
+window.addEventListener('fb-games-updated',function(){
+  appReady=true;
+  renderSchedule();
+  renderPayroll();
+});
+window.addEventListener('fb-umpires-updated',function(){
+  renderRoster();
+  renderPayroll();
+});
+window.addEventListener('fb-error',function(e){
+  showToast('DB Error: '+e.detail,'var(--red2)');
+  document.getElementById('scheduleList').innerHTML='<div style="text-align:center;padding:40px;color:var(--red3);background:var(--bg2);border-radius:10px;"><strong>Database Error</strong><br><br>'+e.detail+'<br><br>Check Firestore rules at firebase.google.com</div>';
+});
+
+// Fallback: if Firebase doesn't load in 5s, show local data
+setTimeout(function(){
+  if(!appReady){
+    appReady=true;
+    games=seedGames.map(function(g){return Object.assign({},g);});
+    umpireRoster=seedUmpires.map(function(u){return Object.assign({},u);});
+    renderSchedule();
+    renderRoster();
+    renderPayroll();
+    showToast('Offline mode - changes will not sync','var(--red2)');
+  }
+},5000);
+</script>
+</body>
+</html>
